@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client feedback studio</title>
+<meta name="claude:search" content="A style playground where agency-style client feedback sliders such as less or more fun, enterprise, bold and playful restyle a set of React components live. A button, dropdown, modal, search bar, toggle and card hang one per screen on a light grey gallery wall like museum pieces, beside a calm white control sidebar with tabs. The resulting style can be copied as React code or design tokens. Also known as a theme generator, design token mixer or UI style tuner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&family=Archivo:wght@400..900&family=Nunito:wght@300..900&family=Cormorant+Garamond:wght@400;500;600;700&family=JetBrains+Mono:wght@400..800&family=Fraunces:opsz,wght@9..144,300..900&display=swap">
+<style>
+:root{color-scheme:light dark;--sb:light-dark(#FFFFFF,#1B1A18);--sb-ink:light-dark(#2A2A28,#ECEAE4);--sb-mut:light-dark(#8E8C87,#97958F);--sb-line:light-dark(#E6E4DF,#2E2D2A);--sb-field:light-dark(#FFFFFF,#24231F);--sb-fline:light-dark(#E2E0DB,#3A3934);--sb-track:light-dark(#D9D7D2,#44433E);--olive:#5B6B2E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--sb-ink);background:#fff;overflow:hidden}
+.boot{height:100vh;display:grid;place-items:center;color:#8E8C87;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);height:100vh;height:100dvh}
+.app.col{grid-template-columns:76px minmax(0,1fr)}
+.sb{background:var(--sb);color:var(--sb-ink);border-right:1px solid var(--sb-line);display:flex;flex-direction:column;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.sb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px 32px 20px}
+.sb-title{font:500 13px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--sb-mut);white-space:nowrap}
+.app.col .sb-head{padding:28px 16px;justify-content:center}
+.app.col .sb-title,.app.col .tabs,.app.col .sb-body{display:none}
+.app.col .ibtn.collapse svg{transform:rotate(180deg)}
+.ibtn{width:44px;height:44px;display:grid;place-items:center;flex:none;background:var(--sb-field);color:var(--sb-ink);border:1px solid var(--sb-fline);border-radius:10px;cursor:pointer;padding:0}
+.ibtn:hover,.sbtn:hover{border-color:var(--sb-mut)}
+.ibtn svg{transition:transform .2s}
+.tabs{display:flex;padding:0 16px;border-bottom:1px solid var(--sb-line)}
+.tab{flex:auto;background:none;border:0;padding:12px 2px 15px;font:400 15px/1 Inter,sans-serif;color:var(--sb-mut);cursor:pointer;position:relative}
+.tab[aria-selected=true]{color:var(--sb-ink);font-weight:600}
+.tab[aria-selected=true]::after{content:'';position:absolute;left:6%;right:6%;bottom:-1px;height:2px;background:var(--sb-ink)}
+.sb-body{flex:1;overflow-y:auto;padding:24px 32px 48px}
+.help{margin:0 0 20px;font-size:14px;line-height:1.5;color:var(--sb-mut)}
+.sbtn{width:100%;min-height:52px;background:var(--sb-field);color:var(--sb-ink);border:1px solid var(--sb-fline);border-radius:10px;font:500 15px/1.2 Inter,sans-serif;cursor:pointer;padding:0 16px}
+.sbtn.dark{background:var(--sb-ink);color:var(--sb);border-color:var(--sb-ink)}
+.sbtn+.sbtn{margin-top:10px}
+.sb hr{border:0;border-top:1px solid var(--sb-line);margin:28px 0}
+.row{margin-bottom:26px}
+.row-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row-top label{font-weight:500;font-size:15px;line-height:1.3}
+.dot{font-size:13px;font-weight:500;color:var(--olive);margin-left:6px}
+.nbox{display:flex;align-items:center;gap:6px;flex:none}
+.nbox input{width:96px;height:40px;text-align:right;padding:0 14px;background:var(--sb-field);color:var(--sb-ink);border:1px solid var(--sb-fline);border-radius:8px;font:500 16px Inter,sans-serif;-moz-appearance:textfield;appearance:textfield}
+.nbox input::-webkit-inner-spin-button,.nbox input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nbox i{font-style:normal;color:var(--sb-mut);font-size:14px;width:22px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500;color:var(--sb-mut)}
+.ends .on{color:var(--sb-ink)}
+.hint{margin:6px 0 0;font-size:13.5px;color:var(--sb-mut);line-height:1.4}
+.range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:10px 0 0;background:linear-gradient(var(--sb-ink),var(--sb-ink)) 0 50%/var(--f) 3px no-repeat,linear-gradient(var(--sb-track),var(--sb-track)) 0 50%/100% 2px no-repeat;cursor:pointer}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:18px;border-radius:6px;background:var(--sb-ink);border:0;transition:transform .15s}
+.range::-moz-range-thumb{width:26px;height:18px;border-radius:6px;background:var(--sb-ink);border:0;transition:transform .15s}
+.range::-moz-range-track{background:transparent}
+.range:hover::-webkit-slider-thumb,.range:active::-webkit-slider-thumb{transform:scale(1.15)}
+.range:hover::-moz-range-thumb,.range:active::-moz-range-thumb{transform:scale(1.15)}
+.check{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px;cursor:pointer;font-weight:500}
+.box{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;flex:none;border-radius:4px;border:1.5px solid var(--sb-fline);background:var(--sb-field);cursor:pointer}
+.box:checked{border-color:var(--olive);background:var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
+.flabel{display:block;font-weight:500;margin:16px 0 10px}
+.seed{display:flex;gap:10px}
+.seed input,.sel{flex:1;width:100%;height:52px;padding:0 16px;background:var(--sb-field);color:var(--sb-ink);border:1px solid var(--sb-fline);border-radius:10px;font:500 16px Inter,sans-serif}
+.seed .ibtn{width:52px;height:52px}
+.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.sw div{font-size:13px;color:var(--sb-mut)}
+.sw span{display:block;height:40px;border-radius:8px;border:1px solid var(--sb-fline);margin-bottom:6px}
+.sw b{display:block;font-weight:500;color:var(--sb-ink)}
+.link{background:none;border:0;padding:0;font:500 15px Inter,sans-serif;color:var(--sb-ink);cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--sb-fline);text-underline-offset:4px}
+.link:hover{text-decoration-color:var(--sb-ink)}
+.code{background:var(--sb-field);border:1px solid var(--sb-fline);border-radius:10px;padding:14px;font:13px/1.55 'JetBrains Mono',ui-monospace,monospace;max-height:440px;overflow:auto;white-space:pre;margin:20px 0 0;color:var(--sb-ink)}
+.status{min-height:22px;margin:10px 0 0;font-size:14px;color:var(--olive);font-weight:500}
+.sb :is(.ibtn,.sbtn,.tab,.box,.link,.range,.nbox input,.seed input,.sel):focus-visible{outline:2px solid var(--sb-ink);outline-offset:2px}
+</style>
+
+<style>
+.wall{height:100vh;height:100dvh;overflow-y:auto;scroll-behavior:smooth}
+.nomorph,.nomorph *{transition:none!important}
+.intro{min-height:62vh;display:grid;align-content:end;padding:12vh clamp(24px,7vw,112px) 4vh;max-width:980px}
+.intro h1{margin:0 0 18px;font-family:var(--ff);font-weight:var(--fw);font-size:clamp(34px,4.6vw,54px);line-height:1.05;letter-spacing:var(--tr);transition:color var(--dur)}
+.intro p{margin:0;max-width:34em;font:17px/1.55 Inter,system-ui,sans-serif;color:var(--mut)}
+.intro small{display:block;margin-top:14px;font:13px Inter,sans-serif;color:var(--mut)}
+.ex{min-height:88vh;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:14vh 24px 8vh}
+.stage{display:grid;place-items:center;width:min(100%,460px)}
+.placard{margin-top:12vh;width:min(100%,460px);display:flex;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid var(--line);font:13px/1.5 Inter,sans-serif;color:var(--mut)}
+.placard b{color:var(--ink);font-weight:600}
+.endnote{padding:10vh 24px 16vh;text-align:center;font:14px Inter,sans-serif;color:var(--mut)}
+@media(max-width:820px){
+body{overflow:auto}
+.app,.app.col{display:block;height:auto}
+.sb{border-right:0;border-bottom:1px solid var(--sb-line)}
+.sb-body{overflow:visible}
+.app.col .sb-head{justify-content:space-between;padding:20px}
+.app.col .sb-title{display:block}
+.wall{height:auto;overflow:visible}
+.ex{min-height:70vh}
+}
+</style>
+
+<div id="app"><div class="boot">Loading the studio…</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+{
+const {useState,useEffect,useRef,useMemo}=React;
+const html=htm.bind(React.createElement);
+const KEY='cfs-state-v1';
+
+/* ---------- Shared component CSS (also exported) ---------- */
+const COMPONENT_CSS=`.cfs {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--ff);
+  font-size: var(--fs);
+  line-height: 1.45;
+  transition: background-color var(--dur) ease, color var(--dur) ease;
+}
+.cfs :where(button, input, select, textarea) { font: inherit; color: inherit; }
+.cfs [class*="cfs-"] {
+  transition-property: background-color, color, border-color, border-radius, box-shadow, padding, transform, letter-spacing, font-size;
+  transition-duration: var(--dur);
+  transition-timing-function: var(--ease);
+}
+.cfs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 44px; cursor: pointer;
+  font-weight: var(--fw); letter-spacing: var(--tr); text-transform: var(--tt);
+  background: var(--p); color: var(--on-p);
+  border: var(--bw) solid var(--p-edge); border-radius: var(--r);
+  padding: var(--py) var(--px); box-shadow: var(--sh);
+  transform: rotate(var(--tilt));
+}
+.cfs-btn:hover { transform: translateY(calc(var(--lift) * -1)) rotate(var(--tilt)); filter: brightness(1.06); }
+.cfs-btn:active { transform: translateY(1px); box-shadow: none; }
+.cfs-btn.is-ghost { background: var(--sf); color: var(--ink); border-color: var(--line); box-shadow: none; }
+.cfs-btn:focus-visible, .cfs-select:focus-visible, .cfs-switch:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+.cfs-label {
+  display: block; margin-bottom: .55em; font-size: .8em; font-weight: var(--fw);
+  letter-spacing: var(--tr); text-transform: var(--tt); color: var(--mut);
+}
+.cfs-select {
+  width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1em;
+  text-align: left; cursor: pointer; background: var(--sf); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: var(--r);
+  padding: var(--py) calc(var(--px) * .8); box-shadow: var(--sh);
+}
+.cfs-select[aria-expanded="true"] { border-color: var(--p); }
+.cfs-select[aria-expanded="true"] .cfs-chev { transform: rotate(180deg); }
+.cfs-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 5;
+  margin: 0; padding: .35em; list-style: none;
+  background: var(--sf); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: var(--r2); box-shadow: var(--sh-pop);
+}
+.cfs-opt { display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: .65em .8em; border-radius: calc(var(--r2) * .6); cursor: pointer; }
+.cfs-opt:hover, .cfs-opt[data-active="true"] { background: var(--p-soft); }
+.cfs-opt[aria-selected="true"] { font-weight: var(--fw); }
+.cfs-empty { color: var(--mut); cursor: default; }
+.cfs-field {
+  display: flex; align-items: center; gap: .6em; min-height: 44px;
+  background: var(--sf); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: var(--r);
+  padding: calc(var(--py) * .9) calc(var(--px) * .8); box-shadow: var(--sh);
+}
+.cfs-field:focus-within { border-color: var(--p); box-shadow: var(--sh), 0 0 0 4px var(--ring); }
+.cfs-field svg { color: var(--mut); flex: none; }
+.cfs-field input { flex: 1; min-width: 0; border: 0; background: none; outline: none; padding: 0; }
+.cfs-field input::placeholder { color: var(--mut); }
+.cfs-field input::-webkit-search-cancel-button { display: none; }
+.cfs-kbd { font-size: .75em; color: var(--mut); border: 1px solid var(--line); border-radius: calc(var(--r) * .5); padding: .1em .45em; }
+.cfs-x { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mut); cursor: pointer; }
+.cfs-panel {
+  background: var(--sf); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: var(--r2);
+  box-shadow: var(--sh-pop); padding: calc(var(--px) * 1.3);
+}
+.cfs-modal { width: min(100%, 440px); }
+.cfs-title { margin: 0 0 .45em; font-size: 1.35em; line-height: 1.15; font-weight: var(--fw); letter-spacing: var(--tr); }
+.cfs-text { margin: 0; color: var(--mut); }
+.cfs-small { font-size: .85em; margin-top: .2em; }
+.cfs-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75em; margin-top: 1.5em; }
+.cfs-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(10, 10, 10, .38); backdrop-filter: blur(2px); }
+.cfs-overlay .cfs-modal { animation: cfs-in var(--dur) var(--ease); }
+@keyframes cfs-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.cfs-row { display: flex; align-items: center; justify-content: space-between; gap: 1.2em; }
+.cfs-rowt { font-weight: var(--fw); }
+.cfs-sep { height: var(--bw); background: var(--line); margin: 1.1em 0; }
+.cfs-switch { display: inline-flex; flex: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.cfs-track { position: relative; width: 3em; height: 1.7em; background: var(--track); border: var(--bw) solid var(--track); border-radius: min(var(--r) * 3, 1em); }
+.cfs-switch[aria-checked="true"] .cfs-track { background: var(--p); border-color: var(--p-edge); }
+.cfs .cfs-thumb {
+  position: absolute; top: 50%; left: .18em; width: 1.15em; height: 1.15em;
+  background: #fff; border-radius: min(var(--r) * 3, .6em);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transform: translateY(-50%);
+  transition: left var(--dur) var(--ease), border-radius var(--dur) var(--ease);
+}
+.cfs-switch[aria-checked="true"] .cfs-thumb { left: calc(100% - 1.33em); }
+.cfs-price { margin: .15em 0 .5em; font-size: 2.6em; line-height: 1; font-weight: var(--fw); letter-spacing: var(--tr); }
+.cfs-price span { margin-left: .3em; font-size: .36em; font-weight: 400; letter-spacing: 0; color: var(--mut); }
+.cfs-list { display: grid; gap: .55em; margin: 0 0 1.4em; padding: 0; list-style: none; }
+.cfs-list li::before { content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .7em; vertical-align: .1em; background: var(--p); border-radius: min(var(--r), .25em); }
+`;
+const tag=document.createElement('style');tag.textContent=COMPONENT_CSS;document.head.appendChild(tag);
+
+/* ---------- Fonts & feedback directions ---------- */
+const FONTS={
+ inter:{n:'Inter',ff:"'Inter', system-ui, sans-serif",adj:1,q:'Inter:wght@300..900'},
+ archivo:{n:'Archivo',ff:"'Archivo', 'Inter', sans-serif",adj:1,q:'Archivo:wght@400..900'},
+ nunito:{n:'Nunito',ff:"'Nunito', 'Inter', sans-serif",adj:1.03,q:'Nunito:wght@300..900'},
+ cormorant:{n:'Cormorant Garamond',ff:"'Cormorant Garamond', Georgia, serif",adj:1.16,q:'Cormorant+Garamond:wght@400;500;600;700'},
+ mono:{n:'JetBrains Mono',ff:"'JetBrains Mono', ui-monospace, monospace",adj:.94,q:'JetBrains+Mono:wght@400..800'},
+ fraunces:{n:'Fraunces',ff:"'Fraunces', Georgia, serif",adj:1.02,q:'Fraunces:opsz,wght@9..144,300..900'}
+};
+const DIRS=[
+ {id:'fun',label:'Make it more fun',quote:'“Can it feel less corporate? Like, delightful?”',hue:335,hs:1,d:{sat:75,radius:16,hard:4,weight:150,bounce:1,tilt:-1.2,lift:3},font:{nunito:1}},
+ {id:'enterprise',label:'Make it more enterprise',quote:'“Our board needs to trust this. Think Fortune 500.”',hue:218,hs:1,d:{sat:50,light:-14,radius:-3,pad:-.12,scale:-.04,shadow:.3,dur:-60},font:{inter:1.2}},
+ {id:'bold',label:'Make it bolder',quote:'“It’s a bit timid. Make it confident.”',d:{weight:320,scale:.22,border:1.5,hard:4,upper:.7,track:.01},font:{archivo:1.3}},
+ {id:'playful',label:'Make it more playful',quote:'“Our users are young at heart. Have fun with it.”',hue:48,hs:.9,d:{sat:80,light:8,radius:40,tilt:-2.4,bounce:1.2,lift:2,hard:2},font:{nunito:1.2}},
+];
+const BASE={sat:0,light:0,radius:6,border:1,shadow:0,hard:0,weight:500,scale:1,track:0,upper:0,pad:1,dur:180,bounce:0,lift:0,tilt:0,tint:0,dark:0};
+const CL={hue:[0,360],sat:[0,100],light:[-25,25],radius:[0,40],border:[1,4],shadow:[0,1],hard:[0,8],weight:[300,900],scale:[.85,1.35],track:[-.02,.16],upper:[0,1],pad:[.7,1.8],dur:[60,800],bounce:[0,1.6],lift:[0,8],tilt:[-4,4],tint:[0,.6],dark:[0,1]};
+const TK=[['hue','Hue',1,'°'],['sat','Saturation',1,'%'],['light','Lightness shift',1,''],['radius','Corner radius',1,'px'],['border','Border width',.5,'px'],['shadow','Soft shadow',.05,''],['hard','Offset shadow',1,'px'],['weight','Font weight',10,''],['scale','Type scale',.01,'×'],['track','Letter spacing',.005,'em'],['pad','Padding',.05,'×'],['dur','Motion duration',10,'ms'],['bounce','Bounce',.05,''],['lift','Hover lift',.5,'px'],['tilt','Tilt',.1,'°'],['tint','Wall tint',.01,'']];
+
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const f1=x=>+(+x).toFixed(1),f2=x=>+(+x).toFixed(2),f3=x=>+(+x).toFixed(3);
+
+function mix(v){
+ const r={...BASE};let hx=0,hy=0,hw=0;const fv={inter:.35};
+ for(const d of DIRS){const k=(v[d.id]||0)/100;if(!k)continue;
+  for(const p in d.d)r[p]+=d.d[p]*k;
+  if(d.hue!=null&&k>0){const w=k*d.hs,a=d.hue*Math.PI/180;hx+=Math.cos(a)*w;hy+=Math.sin(a)*w;hw+=w}
+  for(const f in d.font||{})fv[f]=(fv[f]||0)+d.font[f]*k;
+ }
+ const s=(v.simple||0)/100,dm=1-.85*s;
+ for(const p of['sat','shadow','hard','tilt','lift','bounce','upper','tint'])r[p]*=dm;
+ r.border=1+(r.border-1)*dm;
+ r.hue=hw?Math.round((Math.atan2(hy,hx)*180/Math.PI+360)%360):0;
+ r.font=Object.entries(fv).sort((a,b)=>b[1]-a[1])[0][0];
+ r.dark=r.dark>=.55?1:0;
+ for(const p in CL)r[p]=clamp(r[p],CL[p][0],CL[p][1]);
+ return r;
+}
+
+/* ---------- Colour maths ---------- */
+function hslRgb(h,s,l){s=clamp(s,0,100)/100;l=clamp(l,0,100)/100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)].map(x=>Math.round(x*255))}
+const hex=c=>'#'+c.map(x=>x.toString(16).padStart(2,'0')).join('');
+const rgba=(c,a)=>`rgba(${c.join(', ')}, ${a})`;
+const lum=c=>{const a=c.map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+
+function derive(r,lock){
+ const H=r.hue,S=r.sat,dk=r.dark>=.5,font=FONTS[r.font]||FONTS.inter;
+ const W=[255,255,255],B=[17,17,17];
+ let L=clamp(12+36*Math.min(1,S/70)+r.light,6,72),p=hslRgb(H,S,L);
+ if(lock){let i=0;while(Math.max(con(p,W),con(p,B))<4.5&&i<60){L+=con(p,W)>=con(p,B)?-1:1;p=hslRgb(H,S,L);i++}}
+ const on=con(p,W)>=con(p,B)?W:B;
+ const ink=dk?[236,237,232]:hslRgb(H,Math.min(S,40)*.3,9);
+ const bg=dk?hslRgb(H,Math.min(S,40)*.5,7):hslRgb(H,r.tint*70,95.5-r.tint*3);
+ const sf=dk?hslRgb(H,Math.min(S,40)*.4,11):(r.tint>.04?hslRgb(H,r.tint*45,100-r.tint*1.2):W);
+ const mut=dk?hslRgb(H,10,64):hslRgb(H,S*.12,40);
+ const hard=Math.round(r.hard),s=r.shadow;
+ const line=hard>=2?ink:dk?hslRgb(H,S*.2,24):hslRgb(H,S*.18,86);
+ const grey=S<8;
+ const ring=grey?(dk?'rgba(255, 255, 255, 0.28)':'rgba(17, 17, 17, 0.16)'):rgba(p,.32);
+ const pSoft=dk?rgba(p,.18):grey?'#f1f1ef':hex(hslRgb(H,Math.min(S,90),95));
+ const sh=[hard?`${hard}px ${hard}px 0 ${hex(ink)}`:'',s>.02?`0 ${f1(s*10)}px ${f1(s*28)}px -${f1(s*8)}px rgba(0, 0, 0, ${f2(.1+s*.18+(dk?.2:0))})`:''].filter(Boolean).join(', ')||'none';
+ const sp=Math.max(s,.3);
+ const shPop=[hard?`${hard+2}px ${hard+2}px 0 ${hex(ink)}`:'',`0 ${f1(sp*18)}px ${f1(sp*50)}px -${f1(sp*14)}px rgba(0, 0, 0, ${f2(.12+sp*.16+(dk?.3:0))})`].filter(Boolean).join(', ');
+ let fw=Math.round(r.weight/10)*10;
+ if(r.font==='cormorant')fw=Math.min(fw,700);if(r.font==='mono')fw=Math.min(fw,800);if(r.font==='archivo')fw=Math.max(fw,400);
+ const up=r.upper>.5;
+ return{
+  '--p':hex(p),'--on-p':hex(on),'--p-edge':hard>=2?hex(ink):hex(p),'--p-soft':pSoft,
+  '--bg':hex(bg),'--sf':hex(sf),'--ink':hex(ink),'--mut':hex(mut),'--line':hex(line),'--track':hex(dk?hslRgb(H,S*.2,30):hslRgb(H,S*.18,76)),'--ring':ring,
+  '--ff':font.ff,'--fw':String(fw),'--fs':f1(16*r.scale*font.adj)+'px','--tr':f3(r.track+(up?.04:0))+'em','--tt':up?'uppercase':'none',
+  '--r':Math.round(r.radius)+'px','--r2':Math.round(Math.min(r.radius*1.25,28))+'px','--bw':f1(r.border)+'px',
+  '--sh':sh,'--sh-pop':shPop,'--py':f2(.72*r.pad)+'em','--px':f2(1.3*r.pad)+'em',
+  '--dur':Math.round(r.dur)+'ms','--ease':r.bounce>.05?`cubic-bezier(.34, ${f2(1+.6*r.bounce)}, .64, 1)`:'cubic-bezier(.2, .7, .2, 1)',
+  '--lift':f1(r.lift)+'px','--tilt':f1(r.tilt)+'deg'
+ };
+}
+
+/* ---------- Export ---------- */
+function genCode(vars,raw,v){
+ const f=FONTS[raw.font]||FONTS.inter;
+ const css=`@import url("https://fonts.googleapis.com/css2?family=${f.q}&display=swap");\n\n.cfs {\n`+Object.entries(vars).map(([k,x])=>`  ${k}: ${x};`).join('\n')+`\n}\n\n`+COMPONENT_CSS;
+ const notes=DIRS.filter(d=>v[d.id]).map(d=>`${v[d.id]<0?'less':'more'} ${d.id} ${Math.abs(v[d.id])}`).join(', ')||'none (neutral white)';
+ const cssLine='const css = `'+css+'`;';
+ return `// Generated by Client feedback studio
+// Client notes: ${notes}
+// Drop into any React 18+ project. No dependencies.
+// Wrap your UI in <ThemeProvider> and use the components below,
+// or reuse the CSS variables on .cfs with your own markup.
+
+import { useEffect, useRef, useState } from "react";
+
+${cssLine}
+
+export function ThemeProvider({ children }) {
+  return (
+    <div className="cfs">
+      <style>{css}</style>
+      {children}
+    </div>
+  );
+}
+
+const Chevron = () => (
+  <svg className="cfs-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const SearchIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M13.5 13.5L18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+export function Button({ variant = "primary", className = "", ...props }) {
+  const cls = ["cfs-btn", variant === "ghost" && "is-ghost", className].filter(Boolean).join(" ");
+  return <button className={cls} {...props} />;
+}
+
+export function Select({ label, options, value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
+  return (
+    <div ref={ref} style={{ position: "relative" }}>
+      {label && <span className="cfs-label">{label}</span>}
+      <button type="button" className="cfs-select" aria-haspopup="listbox" aria-expanded={open}
+        onClick={() => setOpen(!open)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+        <span>{value}</span>
+        <Chevron />
+      </button>
+      {open && (
+        <ul className="cfs-menu" role="listbox">
+          {options.map((o) => (
+            <li key={o} role="option" aria-selected={o === value} className="cfs-opt"
+              onClick={() => { onChange(o); setOpen(false); }}>
+              {o}
+              {o === value && <CheckIcon />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function SearchBar({ label, placeholder = "Search", items = [], onSelect }) {
+  const [q, setQ] = useState("");
+  const [focused, setFocused] = useState(false);
+  const results = q ? items.filter((i) => i.toLowerCase().includes(q.toLowerCase())) : [];
+  return (
+    <div style={{ position: "relative" }}>
+      {label && <label className="cfs-label">{label}</label>}
+      <div className="cfs-field">
+        <SearchIcon />
+        <input type="search" value={q} placeholder={placeholder} autoComplete="off"
+          onChange={(e) => setQ(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setTimeout(() => setFocused(false), 120)} />
+        {q && <button type="button" className="cfs-x" aria-label="Clear search" onClick={() => setQ("")}>×</button>}
+      </div>
+      {focused && q && (
+        <ul className="cfs-menu" role="listbox">
+          {results.length ? results.map((r) => (
+            <li key={r} role="option" aria-selected={false} className="cfs-opt"
+              onMouseDown={(e) => { e.preventDefault(); setQ(r); onSelect && onSelect(r); }}>{r}</li>
+          )) : <li className="cfs-opt cfs-empty">No matches</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function Modal({ open, onClose, title, children, actions }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="cfs-overlay" onClick={onClose}>
+      <div className="cfs-panel cfs-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h3 className="cfs-title">{title}</h3>
+        <div className="cfs-text">{children}</div>
+        {actions && <div className="cfs-actions">{actions}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Toggle({ label, description, checked, onChange }) {
+  return (
+    <div className="cfs-row">
+      <div>
+        <div className="cfs-rowt">{label}</div>
+        {description && <div className="cfs-text cfs-small">{description}</div>}
+      </div>
+      <button type="button" role="switch" aria-checked={checked} aria-label={label}
+        className="cfs-switch" onClick={() => onChange(!checked)}>
+        <span className="cfs-track"><span className="cfs-thumb" /></span>
+      </button>
+    </div>
+  );
+}
+
+export function Card({ eyebrow, price, period, features = [], cta, onCta }) {
+  return (
+    <div className="cfs-panel">
+      {eyebrow && <span className="cfs-label">{eyebrow}</span>}
+      <div className="cfs-price">{price}<span>{period}</span></div>
+      <ul className="cfs-list">{features.map((f) => <li key={f}>{f}</li>)}</ul>
+      {cta && <Button style={{ width: "100%" }} onClick={onCta}>{cta}</Button>}
+    </div>
+  );
+}
+
+export default function Example() {
+  const [plan, setPlan] = useState("Team plan");
+  const [open, setOpen] = useState(false);
+  const [digest, setDigest] = useState(true);
+  return (
+    <ThemeProvider>
+      <div style={{ display: "grid", gap: 48, maxWidth: 440, margin: "0 auto", padding: 48 }}>
+        <Button type="submit">Submit request</Button>
+        <Select label="Plan" options={["Studio plan", "Team plan", "Enterprise plan"]} value={plan} onChange={setPlan} />
+        <SearchBar label="Search the project" items={["Brand guidelines", "Client deck v7 FINAL", "Kickoff notes"]} />
+        <Button variant="ghost" onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal open={open} onClose={() => setOpen(false)} title="Archive project?"
+          actions={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={() => setOpen(false)}>Archive</Button></>}>
+          The team will lose edit access.
+        </Modal>
+        <Toggle label="Weekly digest" description="A summary every Monday." checked={digest} onChange={setDigest} />
+        <Card eyebrow="Studio plan" price="$48" period="/ month" features={["Unlimited reviews", "Shared brand library"]} cta="Start free trial" />
+      </div>
+    </ThemeProvider>
+  );
+}
+`;
+}
+function genTokens(vars,raw,v){
+ return JSON.stringify({
+  name:'Client feedback studio theme',
+  feedback:Object.fromEntries(DIRS.filter(d=>v[d.id]).map(d=>[d.id,v[d.id]])),
+  color:{primary:vars['--p'],onPrimary:vars['--on-p'],primarySoft:vars['--p-soft'],background:vars['--bg'],surface:vars['--sf'],ink:vars['--ink'],muted:vars['--mut'],line:vars['--line'],focusRing:vars['--ring']},
+  type:{family:vars['--ff'],googleFont:(FONTS[raw.font]||FONTS.inter).n,weight:+vars['--fw'],baseSize:vars['--fs'],letterSpacing:vars['--tr'],textTransform:vars['--tt']},
+  shape:{radius:vars['--r'],radiusLarge:vars['--r2'],borderWidth:vars['--bw']},
+  depth:{shadow:vars['--sh'],shadowRaised:vars['--sh-pop']},
+  spacing:{paddingY:vars['--py'],paddingX:vars['--px']},
+  motion:{duration:vars['--dur'],easing:vars['--ease'],hoverLift:vars['--lift'],tilt:vars['--tilt']},
+  cssVariables:vars
+ },null,2);
+}
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);return true}catch(e){
+  try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e2){return false}}
+}
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- Icons ---------- */
+const Chev=html`<svg className="cfs-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>`;
+const Tick=html`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>`;
+const Mag=html`<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="M13.5 13.5L18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>`;
+const X=html`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>`;
+const Back=html`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg>`;
+const Roll=html`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.6h-3.6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/></svg>`;
+
+/* ---------- Gallery components ---------- */
+function GButton(){
+ const [s,setS]=useState(false);
+ return html`<form style=${{display:'flex',gap:'16px',flexWrap:'wrap',justifyContent:'center'}} onSubmit=${e=>{e.preventDefault();setS(true);setTimeout(()=>setS(false),1600)}}>
+  <button type="button" className="cfs-btn is-ghost">Save draft</button>
+  <button type="submit" className="cfs-btn">${s?'Request sent':'Submit request'}</button>
+ </form>`;
+}
+function GSelect(){
+ const opts=['Studio plan','Team plan','Enterprise plan','Just browsing'];
+ const [val,setVal]=useState('Team plan'),[open,setOpen]=useState(false),[act,setAct]=useState(1);
+ const ref=useRef(null);
+ useEffect(()=>{const c=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false)};document.addEventListener('pointerdown',c);return()=>document.removeEventListener('pointerdown',c)},[]);
+ const key=e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!open){setOpen(true);setAct(opts.indexOf(val));return}setAct(a=>(a+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length)}
+  else if((e.key==='Enter'||e.key===' ')&&open){e.preventDefault();setVal(opts[act]);setOpen(false)}
+  else if(e.key==='Escape')setOpen(false);
+ };
+ return html`<div ref=${ref} style=${{position:'relative',width:'100%'}}>
+  <span className="cfs-label" id="sel-l">Plan</span>
+  <button type="button" className="cfs-select" aria-haspopup="listbox" aria-expanded=${open} aria-labelledby="sel-l" onClick=${()=>{setOpen(!open);setAct(opts.indexOf(val))}} onKeyDown=${key}><span>${val}</span>${Chev}</button>
+  ${open&&html`<ul className="cfs-menu" role="listbox">${opts.map((o,i)=>html`<li key=${o} role="option" aria-selected=${o===val} data-active=${i===act} className="cfs-opt" onPointerEnter=${()=>setAct(i)} onClick=${()=>{setVal(o);setOpen(false)}}>${o}${o===val&&Tick}</li>`)}</ul>`}
+ </div>`;
+}
+function GSearch(){
+ const items=['Brand guidelines 2027','Client deck v7 FINAL','Homepage hero options','Invoice 1042','Kickoff notes','Logo lockups','Moodboard, warm direction','Pricing page copy','Q1 retainer scope','Type specimen'];
+ const [q,setQ]=useState(''),[foc,setFoc]=useState(false),[act,setAct]=useState(0);
+ const res=q?items.filter(i=>i.toLowerCase().includes(q.toLowerCase())):[];
+ useEffect(()=>{const k=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('srch')?.focus()}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+ const key=e=>{
+  if(!res.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();setAct(a=>(a+1)%res.length)}
+  else if(e.key==='ArrowUp'){e.preventDefault();setAct(a=>(a-1+res.length)%res.length)}
+  else if(e.key==='Enter'){e.preventDefault();setQ(res[act]);setFoc(false)}
+  else if(e.key==='Escape'){setQ('')}
+ };
+ return html`<div style=${{position:'relative',width:'100%'}}>
+  <label className="cfs-label" htmlFor="srch">Search the project</label>
+  <div className="cfs-field">${Mag}
+   <input id="srch" type="search" placeholder="Files, notes, decks" autoComplete="off" value=${q} onChange=${e=>{setQ(e.target.value);setAct(0);setFoc(true)}} onFocus=${()=>setFoc(true)} onBlur=${()=>setTimeout(()=>setFoc(false),120)} onKeyDown=${key}/>
+   ${q?html`<button type="button" className="cfs-x" aria-label="Clear search" onClick=${()=>setQ('')}>${X}</button>`:html`<span className="cfs-kbd">⌘K</span>`}
+  </div>
+  ${foc&&q&&html`<ul className="cfs-menu" role="listbox">${res.length?res.map((r,i)=>html`<li key=${r} role="option" aria-selected=${false} data-active=${i===act} className="cfs-opt" onPointerEnter=${()=>setAct(i)} onMouseDown=${e=>{e.preventDefault();setQ(r);setFoc(false)}}>${r}</li>`):html`<li className="cfs-opt cfs-empty">No matches for “${q}”</li>`}</ul>`}
+ </div>`;
+}
+function GModal(){
+ const [open,setOpen]=useState(false);
+ useEffect(()=>{if(!open)return;const k=e=>{if(e.key==='Escape')setOpen(false)};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[open]);
+ const body=live=>html`<div className="cfs-panel cfs-modal" role=${live?'dialog':undefined} aria-modal=${live?'true':undefined} aria-labelledby=${live?'mt':undefined} onClick=${e=>e.stopPropagation()}>
+   <h3 className="cfs-title" id=${live?'mt':undefined}>Archive “Spring campaign”?</h3>
+   <p className="cfs-text">The team will lose edit access. You can restore it from the archive within 30 days.</p>
+   <div className="cfs-actions"><button type="button" className="cfs-btn is-ghost" onClick=${()=>setOpen(false)}>Cancel</button><button type="button" className="cfs-btn" autoFocus=${live} onClick=${()=>setOpen(false)}>Archive project</button></div>
+  </div>`;
+ return html`<div style=${{width:'100%',display:'grid',gap:'32px',justifyItems:'center'}}>
+  ${body(false)}
+  <button type="button" className="cfs-btn is-ghost" onClick=${()=>setOpen(true)}>Open as a live modal</button>
+  ${open&&html`<div className="cfs-overlay" onClick=${()=>setOpen(false)}>${body(true)}</div>`}
+ </div>`;
+}
+function GToggle(){
+ const [a,setA]=useState(true),[b,setB]=useState(false);
+ const T=(on,set,label,desc)=>html`<div className="cfs-row"><div><div className="cfs-rowt">${label}</div><div className="cfs-text cfs-small">${desc}</div></div><button type="button" role="switch" aria-checked=${on} aria-label=${label} className="cfs-switch" onClick=${()=>set(!on)}><span className="cfs-track"><span className="cfs-thumb"></span></span></button></div>`;
+ return html`<div className="cfs-panel" style=${{width:'100%'}}>${T(a,setA,'Weekly digest','A summary of client comments every Monday.')}<div className="cfs-sep"></div>${T(b,setB,'Auto-archive','Archive projects with no activity for 60 days.')}</div>`;
+}
+function GCard(){
+ return html`<div className="cfs-panel" style=${{width:'100%'}}>
+  <span className="cfs-label">Studio plan</span>
+  <div className="cfs-price">$48<span>/ month</span></div>
+  <ul className="cfs-list"><li>Unlimited client reviews</li><li>Shared brand library</li><li>Export to code</li></ul>
+  <button type="button" className="cfs-btn" style=${{width:'100%'}}>Start free trial</button>
+ </div>`;
+}
+const EX=[
+ ['button','Submit button','Primary and secondary actions',GButton],
+ ['select','Dropdown','Listbox with keyboard support',GSelect],
+ ['modal','Modal','Static and live dialog',GModal],
+ ['search','Search bar','Filtering combobox',GSearch],
+ ['toggle','Toggle','Switches in a settings panel',GToggle],
+ ['card','Card','Pricing card with a call to action',GCard]
+];
+
+/* ---------- Sidebar controls ---------- */
+const fmt=(x,step)=>step<1?(+x).toFixed(String(step).split('.')[1].length):String(Math.round(x));
+function Row({id,label,quote,value,min,max,step,unit,onChange,edited}){
+ const [txt,setTxt]=useState(null);
+ const pct=(value-min)/(max-min)*100;
+ const f=`calc(${pct}% + ${f1((.5-pct/100)*26)}px)`;
+ return html`<div className="row">
+  <div className="row-top">
+   <label htmlFor=${'r-'+id}>${label}${edited&&html`<span className="dot">edited</span>`}</label>
+   <span className="nbox"><input type="number" inputMode="decimal" aria-label=${label+' value'} min=${min} max=${max} step=${step} value=${txt??fmt(value,step)}
+     onChange=${e=>{setTxt(e.target.value);const n=parseFloat(e.target.value);if(!isNaN(n))onChange(clamp(n,min,max))}} onBlur=${()=>setTxt(null)}/>${unit!=null&&html`<i>${unit}</i>`}</span>
+  </div>
+  ${quote&&html`<p className="hint">${quote}</p>`}
+  <input id=${'r-'+id} className="range" type="range" min=${min} max=${max} step=${step} value=${value} style=${{'--f':f}} onChange=${e=>onChange(+e.target.value)}/>
+ </div>`;
+}
+function Bi({id,name,value,onChange}){
+ const pct=(value+100)/2,c=`calc(${pct}% + ${f1((.5-pct/100)*26)}px)`;
+ const A=value<0?c:'50%',B=value<0?'50%':c;
+ const bg=`linear-gradient(to right,transparent ${A},var(--sb-ink) ${A} ${B},transparent ${B}) 0 50%/100% 3px no-repeat,linear-gradient(var(--sb-mut),var(--sb-mut)) 50% 50%/1.5px 10px no-repeat,linear-gradient(var(--sb-track),var(--sb-track)) 0 50%/100% 2px no-repeat`;
+ const txt=value===0?`neutral ${name}`:`${value<0?'less':'more'} ${name}, ${Math.abs(value)}`;
+ return html`<div className="row">
+  <div className="ends" aria-hidden="true"><span className=${value<0?'on':''}>Less ${name}</span><span className=${value>0?'on':''}>More ${name}</span></div>
+  <input id=${'r-'+id} className="range" type="range" min=${-100} max=${100} step=${1} value=${value} aria-label=${'Less or more '+name} aria-valuetext=${txt} style=${{background:bg}} onChange=${e=>onChange(+e.target.value)} onDoubleClick=${()=>onChange(0)}/>
+ </div>`;
+}
+function Check({label,checked,onChange,id}){
+ return html`<label className="check" htmlFor=${id}>${label}<input id=${id} type="checkbox" className="box" checked=${checked} onChange=${e=>onChange(e.target.checked)}/></label>`;
+}
+
+const DEF={v:Object.fromEntries(DIRS.map(d=>[d.id,0])),ov:{},lock:true,smooth:true,seed:424202193,tab:'feedback',show:Object.fromEntries(EX.map(e=>[e[0],true])),col:false};
+const TABS=[['feedback','Feedback'],['tokens','Tokens'],['components','Components'],['export','Export']];
+
+function App({init}){
+ const [st,setSt]=useState(()=>({...DEF,...init,v:{...DEF.v,...(init.v||{})},show:{...DEF.show,...(init.show||{})},ov:init.ov||{}}));
+ const set=p=>setSt(s=>({...s,...(typeof p==='function'?p(s):p)}));
+ const ref=useRef(st);ref.current=st;
+ useEffect(()=>{window.claude?.hot?.snapshot?.(()=>ref.current)},[]);
+ useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},[st]);
+ const raw=useMemo(()=>({...mix(st.v),...st.ov}),[st.v,st.ov]);
+ const vars=useMemo(()=>derive(raw,st.lock),[raw,st.lock]);
+ const code=useMemo(()=>st.tab==='export'?genCode(vars,raw,st.v):'',[vars,raw,st.v,st.tab]);
+ const [seedTxt,setSeedTxt]=useState(String(st.seed));
+ const [msg,setMsg]=useState('');
+
+ const roll=seed=>{
+  const R=rng(seed),v={};
+  DIRS.forEach(d=>v[d.id]=R()<.42?Math.round((R()<.3?-1:1)*(15+R()*85)):0);
+  let i=0;while(Object.values(v).filter(Boolean).length<2&&i<20){v[DIRS[Math.floor(R()*DIRS.length)].id]=Math.round((R()<.3?-1:1)*(30+R()*70));i++}
+  set({v,seed,ov:{}});setSeedTxt(String(seed));
+ };
+ const copy=async(kind)=>{
+  const ok=await copyText(kind==='code'?genCode(vars,raw,st.v):genTokens(vars,raw,st.v));
+  setMsg(ok?(kind==='code'?'React code copied.':'Tokens copied as JSON.'):'Copy was blocked here. Select the code below and copy it.');
+  setTimeout(()=>setMsg(''),2400);
+ };
+ const jump=id=>document.getElementById('ex-'+id)?.scrollIntoView({behavior:'smooth',block:'center'});
+ const swatches=[['Primary','--p'],['Wall','--bg'],['Surface','--sf'],['Ink','--ink'],['Muted','--mut'],['Line','--line']];
+
+ const feedback=html`<div>
+  ${DIRS.map(d=>html`<${Bi} key=${d.id} id=${d.id} name=${d.id} value=${st.v[d.id]} onChange=${x=>set(s=>({v:{...s.v,[d.id]:x}}))}/>`)}
+  <hr/>
+  <${Check} id="c-lock" label="Lock contrast (WCAG AA)" checked=${st.lock} onChange=${x=>set({lock:x})}/>
+  <label className="flabel" htmlFor="seed">Client seed</label>
+  <div className="seed">
+   <input id="seed" inputMode="numeric" value=${seedTxt} onChange=${e=>setSeedTxt(e.target.value.replace(/\D/g,''))} onKeyDown=${e=>{if(e.key==='Enter'&&seedTxt)roll(+seedTxt)}}/>
+   <button type="button" className="ibtn" aria-label="Roll a new client" title="Roll a new client" onClick=${()=>roll(Math.floor(Math.random()*1e9))}>${Roll}</button>
+  </div>
+  <p className="help" style=${{marginTop:'10px'}}>Rolls a random but repeatable set of notes. Type a seed and press Enter to replay one.</p>
+ </div>`;
+
+ const tokens=html`<div>
+  <p className="help">The raw values your feedback produced. Drag one to override it; overrides win over the feedback sliders.</p>
+  <div className="sw">${swatches.map(([n,k])=>html`<div key=${k}><span style=${{background:vars[k]}}></span><b>${n}</b>${vars[k]}</div>`)}</div>
+  <hr/>
+  <label className="flabel" htmlFor="font" style=${{marginTop:0}}>Typeface${'font' in st.ov&&html`<span className="dot">edited</span>`}</label>
+  <select id="font" className="sel" value=${st.ov.font||''} onChange=${e=>set(s=>{const ov={...s.ov};if(e.target.value)ov.font=e.target.value;else delete ov.font;return{ov}})}>
+   <option value="">Auto (${FONTS[mix(st.v).font].n})</option>
+   ${Object.entries(FONTS).map(([k,f])=>html`<option key=${k} value=${k}>${f.n}</option>`)}
+  </select>
+  <div style=${{height:'24px'}}></div>
+  <${Check} id="c-dark" label="Dark wall" checked=${raw.dark>=.5} onChange=${x=>set(s=>({ov:{...s.ov,dark:x?1:0}}))}/>
+  <div style=${{height:'16px'}}></div>
+  ${TK.map(([k,label,step,unit])=>html`<${Row} key=${k} id=${'t-'+k} label=${label} value=${raw[k]} min=${CL[k][0]} max=${CL[k][1]} step=${step} unit=${unit} edited=${k in st.ov} onChange=${x=>set(s=>({ov:{...s.ov,[k]:x}}))}/>`)}
+  <button type="button" className="sbtn" onClick=${()=>set({ov:{}})}>Reset token overrides</button>
+ </div>`;
+
+ const comps=html`<div>
+  ${EX.map(([id,name],i)=>html`<div key=${id} className="check"><button type="button" className="link" onClick=${()=>jump(id)}>No. 0${i+1}  ${name}</button><input type="checkbox" className="box" aria-label=${'Show '+name} checked=${st.show[id]} onChange=${e=>set(s=>({show:{...s.show,[id]:e.target.checked}}))}/></div>`)}
+ </div>`;
+
+ const exp=html`<div>
+  <p className="help">A self-contained React file: the CSS variables for this exact style plus Button, Select, SearchBar, Modal, Toggle and Card. Paste it into any React project, or hand the JSON tokens to an agent.</p>
+  <button type="button" className="sbtn dark" onClick=${()=>copy('code')}>Copy React code</button>
+  <button type="button" className="sbtn" onClick=${()=>copy('json')}>Copy tokens as JSON</button>
+  <p className="status" role="status">${msg}</p>
+  <pre className="code" tabIndex="0" aria-label="Generated React code">${code}</pre>
+ </div>`;
+
+ const shown=EX.filter(e=>st.show[e[0]]);
+ return html`<div className=${'app'+(st.col?' col':'')}>
+  <aside className="sb" aria-label="Controls">
+   <div className="sb-head">
+    <span className="sb-title">Client feedback / 01</span>
+    <button type="button" className="ibtn collapse" aria-label=${st.col?'Expand controls':'Collapse controls'} aria-expanded=${!st.col} onClick=${()=>set(s=>({col:!s.col}))}>${Back}</button>
+   </div>
+   <div className="tabs" role="tablist">${TABS.map(([id,n])=>html`<button key=${id} type="button" role="tab" className="tab" aria-selected=${st.tab===id} onClick=${()=>set({tab:id})}>${n}</button>`)}</div>
+   <div className="sb-body" role="tabpanel">${st.tab==='feedback'?feedback:st.tab==='tokens'?tokens:st.tab==='components'?comps:exp}</div>
+  </aside>
+  <main className="cfs wall" style=${vars}>
+   ${shown.map(([id,name,desc,C])=>html`<section key=${id} id=${'ex-'+id} className="ex" aria-label=${name}>
+    <div className="stage"><${C}/></div>
+    <div className="placard"><span><b>No. 0${EX.findIndex(e=>e[0]===id)+1}  ${name}</b><br/>${desc}</span><span>React, CSS variables</span></div>
+   </section>`)}
+   <p className="endnote">${shown.length?'End of the room.':'The wall is empty. Turn pieces back on in Components.'}</p>
+  </main>
+ </div>`;
+}
+
+const start=d=>{
+ let init=d&&d.v?d:null;
+ if(!init){try{init=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ ReactDOM.createRoot(document.getElementById('app')).render(html`<${App} init=${init||{}}/>`);
+};
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
